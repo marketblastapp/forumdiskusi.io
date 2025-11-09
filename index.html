@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forum Diskusi Member</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #1e1f29, #2b5876, #4e4376);
+    }
+
+    .container {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+      padding: 40px 30px;
+      color: white;
+      box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .form-group {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12px 15px;
+      border: none;
+      border-radius: 8px;
+      outline: none;
+      font-size: 14px;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.15);
+      transition: 0.3s ease;
+    }
+
+    .form-group input:focus {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .btn:hover {
+      background: linear-gradient(135deg, #0072ff, #00c6ff);
+    }
+
+    /* Popup informasi populer */
+    .popup {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: rgba(255,255,255,0.9);
+      color: #333;
+      border-radius: 12px;
+      padding: 20px;
+      width: 280px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(-15px);
+      pointer-events: none;
+      transition: all 0.5s ease;
+      z-index: 1000;
+    }
+
+    .popup.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .popup.hide {
+      opacity: 0;
+      transform: translateY(-15px);
+      pointer-events: none;
+    }
+
+    .popup h4 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: #0072ff;
+    }
+
+    .popup p {
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .popup button {
+      align-self: flex-end;
+      background: none;
+      border: none;
+      color: #0072ff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .popup button:hover {
+      color: #0055cc;
+    }
+
+    /* Responsif */
+    @media (max-width: 480px) {
+      .container {
+        margin: 20px;
+        padding: 30px 20px;
+      }
+      .popup {
+        width: 90%;
+        left: 5%;
+        right: 5%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Popup Informasi Populer -->
+  <div class="popup" id="popup">
+    <h4>Informasi Marketblast</h4>
+    <p>Gunakan ID dan password resmi anggota untuk mengakses halaman utama. Dilarang memberikan Info login kepada siapapun dan pastikan data anda aman.</p>
+    <button onclick="tutupPopup()">Tutup</button>
+  </div>
+
+  <!-- Form Akses -->
+  <div class="container">
+    <h2>Forum Diskusi Member</h2>
+    <form id="aksesForm">
+      <div class="form-group">
+        <label for="memberID">ID Anggota</label>
+        <input type="text" id="memberID" placeholder="Masukkan ID Anda">
+      </div>
+
+      <div class="form-group">
+        <label for="password">Kata Sandi</label>
+        <input type="password" id="password" placeholder="Masukkan kata sandi">
+      </div>
+
+      <button type="submit" class="btn">Masuk</button>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById('aksesForm');
+    const popup = document.getElementById('popup');
+    const POPUP_KEY = 'popupTerakhirTutup';
+    const ONE_HOUR = 60 * 60 * 1000; // 1 jam dalam milidetik
+
+    // Cek kapan terakhir popup ditutup
+    window.addEventListener('load', () => {
+      const lastClosed = localStorage.getItem(POPUP_KEY);
+      const now = Date.now();
+
+      if (!lastClosed || now - lastClosed >= ONE_HOUR) {
+        // tampilkan popup dengan animasi
+        setTimeout(() => popup.classList.add('show'), 300);
+      }
+    });
+
+    // Tutup popup dan simpan waktu terakhir ditutup
+    function tutupPopup() {
+      popup.classList.remove('show');
+      popup.classList.add('hide');
+      setTimeout(() => {
+        popup.style.display = 'none';
+      }, 500);
+      localStorage.setItem(POPUP_KEY, Date.now());
+    }
+
+    // Validasi form login
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const id = document.getElementById('memberID').value.trim();
+      const pass = document.getElementById('password').value.trim();
+
+      if (id === "marketblast" || pass === "marketblast") {
+        alert("Harap isi ID dan Password terlebih dahulu!");
+      } else {
+        alert("Akses berhasil! Mengarahkan ke halaman utama...");
+        // Ganti dengan halaman utama yang diinginkan:
+        window.location.href = "halaman-utama.html";
+      }
+    });
+  </script>
+
+</body>
+</html>
